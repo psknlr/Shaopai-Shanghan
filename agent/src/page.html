@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>绍派伤寒 · 研学智能体 | 沈钦荣名中医 × 医哲未来人工智能研究院</title>
+<meta name="description" content="绍派伤寒研学智能体：在 {{N_NODES}} 个节点、{{N_EDGES}} 条关系的知识图谱与 {{N_PASSAGES}} 段原文语料上检索、统计与核对出处，每条陈述标注可核验的证据编号。离线引擎无需密钥；也可接入 Claude。仅供学术研究，不作为临床诊疗依据。">
+<meta name="theme-color" content="#f3ede1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1015" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23b4382c'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23fdf6e8' font-family='serif'%3E绍%3C/text%3E%3C/svg%3E">
+<script>
+/* 主题先行：避免首屏闪烁（与图谱浏览器共用 sp-theme） */
+(function(){var t=null;try{t=localStorage.getItem('sp-theme');}catch(e){}
+ if(t!=='paper'&&t!=='ink') t=matchMedia('(prefers-color-scheme: light)').matches?'paper':'ink';
+ document.documentElement.dataset.theme=t;})();
+</script>
+<style>
+/* ============================================================
+   绍派伤寒 · 研学智能体
+   宣纸 / 墨夜 双主题 · 与图谱浏览器同一套色板
+   ============================================================ */
+:root{
+  --kai:"Kaiti SC","STKaiti",KaiTi,"Kaiti TC","Songti SC",serif;
+  --serif:"Songti SC","Noto Serif CJK SC","Source Han Serif SC","STSong",SimSun,Georgia,serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --bg-1:#141922; --bg-2:#0a0d12;
+  --surface:rgba(20,25,33,.94); --surface-2:#1b212b; --raise:#212836;
+  --ink:#eae5d8; --ink-2:#c4bfb1; --dim:#877f6d;
+  --line:#2a313d; --line-2:#3a4451;
+  --c-phy:#e0715c; --c-wrk:#7fb0cc; --c-doc:#7fbfa4; --c-sign:#dcb15c; --c-pat:#b58fd0; --c-fml:#e58fae;
+  --c-herb:#a9c95e; --c-prin:#7d8fd6; --c-case:#aab6c4; --c-dis:#cf8f63; --c-sym:#6cbf8a; --c-prop:#9fb0a8;
+  --c-inst:#d38ad0; --c-place:#4fc3cf; --c-fam:#c2a880; --c-wd:#ef8f7a; --c-proc:#e3c26b; --c-drug:#9aa9d6; --c-exam:#8fc7c0;
+  --accent:#d6a95a; --accent-soft:rgba(214,169,90,.14);
+  --ok:#7fbf8f; --warn:#e0a35c; --bad:#e46f5e;
+  --seal:#b4382c;
+  --shadow:0 2px 8px rgba(0,0,0,.5),0 24px 56px -22px rgba(0,0,0,.85);
+  --user:rgba(214,169,90,.10);
+}
+html[data-theme="paper"]{
+  --bg-1:#f6f1e5; --bg-2:#ece4d2;
+  --surface:rgba(250,246,236,.97); --surface-2:#f3ece0; --raise:#fffdf7;
+  --ink:#1f1d19; --ink-2:#3d382f; --dim:#7b7263;
+  --line:#dccfb6; --line-2:#c6b393;
+  --c-phy:#b4382c; --c-wrk:#3c7391; --c-doc:#4f7d6b; --c-sign:#96701c; --c-pat:#7a5397; --c-fml:#b0446a;
+  --c-herb:#5f8420; --c-prin:#45529b; --c-case:#5c6b7a; --c-dis:#8a5326; --c-sym:#3e8a5a; --c-prop:#5f6f68;
+  --c-inst:#8d4a9a; --c-place:#2b8a97; --c-fam:#7a6244; --c-wd:#b8543f; --c-proc:#9a7a16; --c-drug:#4d5f9e; --c-exam:#3f7e76;
+  --accent:#a5771f; --accent-soft:rgba(165,119,31,.12);
+  --ok:#3e7d4f; --warn:#a5671f; --bad:#b4382c;
+  --shadow:0 2px 6px rgba(70,52,28,.07),0 24px 56px -24px rgba(70,52,28,.4);
+  --user:rgba(165,119,31,.09);
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:14.5px/1.85 var(--serif);-webkit-text-size-adjust:100%;
+  background:radial-gradient(1200px 700px at 70% -10%,var(--bg-1),var(--bg-2));overflow:hidden}
+button,input,select,textarea{font-family:inherit;color:inherit}
+a{color:var(--accent)}
+::selection{background:var(--accent-soft)}
+*::-webkit-scrollbar{width:8px;height:8px}
+*::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:8px}
+*::-webkit-scrollbar-track{background:transparent}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ============ 顶栏 ============ */
+#bar{height:56px;display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--line);
+  background:color-mix(in srgb,var(--bg-2) 86%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:.6rem;white-space:nowrap;text-decoration:none;color:inherit;margin-right:6px}
+.brand .sq{width:30px;height:30px;border-radius:5px;background:var(--seal);color:#fdf6e8;display:grid;place-items:center;
+  font-family:var(--kai);font-size:17px;line-height:1;flex:none;box-shadow:0 3px 10px -3px color-mix(in srgb,var(--seal) 70%,transparent)}
+.brand .tt{display:flex;flex-direction:column;line-height:1.25}
+.brand .tt b{font-size:15px;font-weight:600;letter-spacing:.07em}
+.brand .tt b em{font-style:normal;font-family:var(--kai);font-weight:400;color:var(--accent);margin-left:.35em}
+.brand .tt span{font-family:var(--sans);font-size:9.5px;letter-spacing:.1em;color:var(--dim)}
+.spacer{flex:1}
+.b{background:var(--surface);color:var(--ink-2);border:1px solid var(--line);border-radius:8px;padding:6px 11px;font-size:12.5px;
+  cursor:pointer;transition:.18s;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-family:var(--sans)}
+.b:hover{border-color:var(--accent);color:var(--accent)}
+.b:disabled{opacity:.45;cursor:not-allowed}
+.b.ic{padding:6px 8px}
+.b.pri{background:var(--accent);border-color:var(--accent);color:#1a140a}
+html[data-theme="paper"] .b.pri{color:#fffaf0}
+.b.pri:hover{filter:brightness(1.08);color:#1a140a}
+html[data-theme="paper"] .b.pri:hover{color:#fffaf0}
+#modepill{border-radius:999px;font-size:12px}
+#modetxt{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#modepill .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 6px var(--ok)}
+#modepill.llm .dot{background:var(--accent);box-shadow:0 0 6px var(--accent)}
+#modepill.nokey .dot{background:var(--warn);box-shadow:0 0 6px var(--warn)}
+.hide-sm{display:inline}
+
+/* ============ 主体 ============ */
+#main{height:calc(100% - 56px);display:grid;grid-template-columns:minmax(0,1fr) 440px}
+#chat{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0}
+#log{flex:1;overflow:auto;padding:22px 20px 12px;scroll-behavior:smooth;overscroll-behavior:contain}
+.col{max-width:860px;margin:0 auto}
+
+/* 欢迎 */
+#welcome{padding:5vh 0 10px}
+#welcome .seal{width:62px;height:62px;border-radius:8px;background:var(--seal);color:#fdf6e8;display:grid;grid-template-columns:1fr 1fr;
+  place-items:center;padding:6px;font-family:var(--kai);font-size:20px;line-height:1;transform:rotate(-4deg);
+  box-shadow:0 14px 34px -14px color-mix(in srgb,var(--seal) 85%,transparent);margin-bottom:18px}
+#welcome .seal span:nth-child(1){grid-area:1/2}#welcome .seal span:nth-child(2){grid-area:2/2}
+#welcome .seal span:nth-child(3){grid-area:1/1}#welcome .seal span:nth-child(4){grid-area:2/1}
+#welcome h1{font-family:var(--kai);font-weight:400;font-size:30px;letter-spacing:.14em;margin:0 0 4px}
+#welcome .en{font-family:var(--sans);font-size:11px;letter-spacing:.26em;color:var(--dim);text-transform:uppercase}
+#welcome p{color:var(--ink-2);max-width:680px;margin:16px 0 0}
+#welcome .stats{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0 0;font-family:var(--sans);font-size:12px;color:var(--dim)}
+#welcome .stats b{font-family:var(--serif);font-size:16px;color:var(--ink);font-weight:600;margin-right:4px}
+.examples{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:9px;margin-top:22px}
+.ex{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;
+  transition:.18s;font-size:13.5px;line-height:1.55;color:var(--ink)}
+.ex:hover{border-color:var(--accent);transform:translateY(-1px)}
+.ex small{display:block;font-family:var(--sans);font-size:10.5px;letter-spacing:.12em;color:var(--dim);margin-bottom:2px}
+.disclaimer{margin-top:18px;font-family:var(--sans);font-size:11.5px;color:var(--dim)}
+
+/* 对话 */
+.msg{margin:0 auto 18px;max-width:860px}
+.msg.user{display:flex;justify-content:flex-end}
+.msg.user .bubble{background:var(--user);border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));border-radius:14px 14px 4px 14px;
+  padding:9px 14px;max-width:80%;white-space:pre-wrap;word-break:break-word}
+.msg.bot{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 16px 10px;box-shadow:var(--shadow)}
+.msg.bot.sel{border-color:color-mix(in srgb,var(--accent) 60%,var(--line))}
+.mhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:var(--sans);font-size:11.5px;color:var(--dim);margin-bottom:4px}
+.mhead .who{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2);font-weight:600}
+.mhead .who i{width:18px;height:18px;border-radius:4px;background:var(--seal);color:#fdf6e8;display:grid;place-items:center;font-style:normal;font-family:var(--kai);font-size:11px}
+.badge{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:11px;cursor:pointer;background:transparent;color:var(--dim)}
+.badge.pass{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+.badge.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+.badge.fail{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
+.badge.pol{color:var(--c-phy);border-color:color-mix(in srgb,var(--c-phy) 45%,transparent)}
+.mhead .meta{margin-left:auto;white-space:nowrap}
+
+/* 过程 */
+.proc{margin:6px 0 8px;border-left:2px solid var(--line);padding:2px 0 2px 12px;font-family:var(--sans);font-size:12px;color:var(--dim)}
+.proc:empty{display:none}
+.proc .row{display:flex;gap:8px;align-items:baseline;padding:1px 0;min-width:0}
+.proc .row .k{flex:none;color:var(--ink-2)}
+.proc .row .v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.proc .row .t{margin-left:auto;flex:none;font-family:var(--mono);font-size:10.5px}
+.proc .row.err .k{color:var(--bad)}
+.proc .row.ok .k::before{content:"✓ ";color:var(--ok)}
+.proc .row.run .k::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:var(--accent);animation:pulse 1s infinite}
+.proc .think{white-space:pre-wrap;font-family:var(--serif);font-size:12.5px;color:var(--dim);max-height:7.5em;overflow:hidden;
+  -webkit-mask-image:linear-gradient(180deg,#000 60%,transparent);mask-image:linear-gradient(180deg,#000 60%,transparent)}
+.proc details summary{cursor:pointer;color:var(--ink-2)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.collapsed .proc{display:none}
+
+/* 答案正文 */
+.md{word-break:break-word}
+.md p{margin:.55em 0}
+.md h3,.md h4,.md h5,.md h6{font-family:var(--kai);font-weight:400;letter-spacing:.06em;margin:1em 0 .3em}
+.md h3{font-size:19px}.md h4{font-size:17px}.md h5,.md h6{font-size:15.5px}
+.md ul,.md ol{margin:.45em 0;padding-left:1.5em}
+.md li{margin:.18em 0}
+.md blockquote{margin:.6em 0;padding:.35em .9em;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;color:var(--ink-2)}
+.md code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:0 4px}
+.md pre{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow:auto;font-size:12px;line-height:1.6}
+.md pre code{border:0;background:none;padding:0}
+.md hr{border:0;border-top:1px solid var(--line);margin:1em 0}
+.tw{overflow:auto;margin:.6em 0;border:1px solid var(--line);border-radius:10px}
+.md table{border-collapse:collapse;width:100%;font-size:13px;font-family:var(--sans)}
+.md th,.md td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.md th{background:var(--surface-2);font-weight:600;color:var(--ink-2)}
+.md tr:last-child td{border-bottom:0}
+.md td.num{text-align:right;font-variant-numeric:tabular-nums}
+.cite{display:inline-flex;align-items:center;margin:0 1px;padding:0 5px;height:17px;vertical-align:1.5px;border-radius:4px;cursor:pointer;
+  font:600 10px/1 var(--mono);border:1px solid var(--line-2);background:var(--surface-2);color:var(--ink-2);transition:.15s}
+.cite:hover,.cite.hot{border-color:var(--accent);color:var(--accent)}
+.cite.e{color:var(--c-wrk)}.cite.p{color:var(--c-doc)}.cite.t{color:var(--c-sign)}
+.cite.bad{color:var(--bad);border-color:var(--bad);text-decoration:line-through}
+.cursor::after{content:"▍";animation:pulse 1s infinite;color:var(--accent)}
+.mfoot{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.mfoot .b{font-size:11.5px;padding:4px 9px}
+.note-err{color:var(--bad)}
+.note-dim{color:var(--dim);font-family:var(--sans);font-size:12px}
+.partial{opacity:.62;border-left:2px dashed var(--line-2);padding-left:10px}
+
+/* 输入 */
+#composer{padding:10px 20px 14px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--bg-2) 70%,transparent)}
+#composer .box{max-width:860px;margin:0 auto;display:flex;gap:8px;align-items:flex-end;background:var(--surface);border:1px solid var(--line);
+  border-radius:14px;padding:8px 8px 8px 14px;transition:.18s}
+#composer .box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+#q{flex:1;border:0;outline:0;background:transparent;resize:none;font-size:15px;line-height:1.6;max-height:180px;min-height:26px;padding:3px 0}
+#q::placeholder{color:var(--dim)}
+#send,#stop{width:38px;height:38px;border-radius:10px;padding:0;justify-content:center;flex:none}
+#stop{display:none}
+#composer.busy #send{display:none}
+#composer.busy #stop{display:inline-flex}
+#composer .hint{max-width:860px;margin:6px auto 0;font-family:var(--sans);font-size:11px;color:var(--dim);display:flex;gap:10px;flex-wrap:wrap}
+#composer .hint b{color:var(--ink-2);font-weight:600}
+
+/* ============ 侧栏 ============ */
+#panel{border-left:1px solid var(--line);background:color-mix(in srgb,var(--bg-2) 55%,var(--surface));display:flex;flex-direction:column;min-height:0}
+#panel .phead{display:flex;align-items:center;gap:6px;padding:10px 12px 0}
+.tabs{display:flex;gap:2px;padding:0 12px;border-bottom:1px solid var(--line)}
+.tab{border:0;background:none;padding:9px 10px 8px;font-family:var(--sans);font-size:12.5px;color:var(--dim);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.on{color:var(--ink);border-bottom-color:var(--accent)}
+.tab .n{font-size:10.5px;color:var(--dim);margin-left:3px}
+#pfor{font-family:var(--sans);font-size:11.5px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+#pclose{display:none}
+.pv{flex:1;overflow:auto;padding:12px;display:none;overscroll-behavior:contain}
+.pv.on{display:block}
+.empty{color:var(--dim);font-family:var(--sans);font-size:12.5px;text-align:center;padding:40px 16px;line-height:1.9}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:9px;font-size:13px;transition:.25s}
+.card.flash{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.card .ch{display:flex;align-items:center;gap:7px;font-family:var(--sans);font-size:11.5px;color:var(--dim);margin-bottom:5px;flex-wrap:wrap}
+.card .cid{font:600 11px var(--mono);color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:0 6px}
+.card .rel{color:var(--ink-2)}
+.flag{font-size:10.5px;border-radius:999px;padding:0 7px;border:1px solid color-mix(in srgb,var(--warn) 50%,transparent);color:var(--warn)}
+.flag.bad{border-color:color-mix(in srgb,var(--bad) 50%,transparent);color:var(--bad)}
+.tri{display:flex;flex-wrap:wrap;align-items:center;gap:6px;line-height:1.5}
+.nd{display:inline-flex;align-items:center;gap:5px;text-decoration:none;color:var(--ink);border-bottom:1px dotted var(--line-2)}
+.nd::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c,var(--dim));flex:none}
+.nd:hover{color:var(--accent)}
+.arrow{color:var(--dim);font-family:var(--sans);font-size:11.5px}
+.evq{margin:7px 0 5px;padding:5px 9px;border-left:3px solid var(--c-doc);background:color-mix(in srgb,var(--c-doc) 9%,transparent);border-radius:0 7px 7px 0;font-family:var(--kai);font-size:14px;line-height:1.7}
+.src{font-family:var(--sans);font-size:11px;color:var(--dim);line-height:1.7}
+.src .lnk{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;font:inherit;text-decoration:underline dotted}
+.ptx{margin-top:7px;padding:8px 10px;background:var(--surface-2);border-radius:8px;font-size:12.5px;line-height:1.85;max-height:320px;overflow:auto;white-space:pre-wrap}
+.ptx mark{background:color-mix(in srgb,var(--accent) 30%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.tout{margin:6px 0 0;padding:8px 10px;background:var(--surface-2);border-radius:8px;font:11.5px/1.65 var(--mono);white-space:pre-wrap;max-height:260px;overflow:auto;color:var(--ink-2)}
+.tin{font:11px var(--mono);color:var(--dim);word-break:break-all}
+.sect{font-family:var(--sans);font-size:10.5px;letter-spacing:.2em;color:var(--dim);margin:14px 2px 8px;text-transform:uppercase}
+
+/* 轨迹 */
+.tl{font-family:var(--sans);font-size:12px}
+.tl .turn{margin:4px 0 12px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.tl .turn>.q{font-family:var(--serif);font-size:13.5px;color:var(--ink);margin-bottom:4px}
+.tl .ev{display:grid;grid-template-columns:52px 1fr;gap:6px;padding:4px 0;border-top:1px dashed var(--line)}
+.tl .ev .k{color:var(--dim);font-size:11px}
+.tl .ev .v{min-width:0;color:var(--ink-2);word-break:break-word}
+.tl .ev .v code{font-family:var(--mono);font-size:10.5px;color:var(--dim)}
+.tl details{margin-top:3px}
+.tl details summary{cursor:pointer;color:var(--dim);font-size:11px}
+.tl .think{white-space:pre-wrap;font-family:var(--serif);font-size:12px;color:var(--dim);margin-top:4px}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.sum div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-family:var(--sans);font-size:10.5px;color:var(--dim)}
+.sum b{display:block;font-family:var(--serif);font-size:16px;color:var(--ink);font-weight:600}
+.tbar{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+
+/* 核验 */
+.verd{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);margin-bottom:10px}
+.verd .big{font-family:var(--kai);font-size:22px;letter-spacing:.1em}
+.verd.pass .big{color:var(--ok)}.verd.warn .big{color:var(--warn)}.verd.fail .big{color:var(--bad)}
+.verd .d{font-family:var(--sans);font-size:11.5px;color:var(--dim);line-height:1.7}
+.meter{height:6px;border-radius:6px;background:var(--surface-2);overflow:hidden;margin:4px 0 2px}
+.meter i{display:block;height:100%;background:var(--ok)}
+.iss{list-style:none;margin:0;padding:0}
+.iss li{display:flex;gap:8px;padding:7px 2px;border-bottom:1px dashed var(--line);font-size:12.5px}
+.iss li .lv{flex:none;font-family:var(--sans);font-size:10.5px;border-radius:5px;padding:0 6px;height:18px;line-height:18px}
+.iss li .lv.fail{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.iss li .lv.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.checks{font-family:var(--sans);font-size:11.5px;color:var(--dim);line-height:1.9;margin-top:12px}
+.checks b{color:var(--ink-2)}
+
+/* ============ 弹窗 ============ */
+.modal{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:18px;
+  background:color-mix(in srgb,var(--bg-2) 72%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.modal.open{display:grid}
+.mbox{width:min(640px,100%);max-height:88vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  padding:22px 24px 18px;box-shadow:var(--shadow)}
+.mbox.wide{width:min(900px,100%)}
+.mbox h2{margin:0 0 2px;font-family:var(--kai);font-size:21px;font-weight:400;letter-spacing:.12em}
+.mbox .sub{color:var(--dim);font-size:11.5px;font-family:var(--sans);letter-spacing:.14em;margin-bottom:16px}
+.fld{margin:12px 0}
+.fld>label{display:block;font-family:var(--sans);font-size:12px;color:var(--ink-2);margin-bottom:5px;font-weight:600}
+.fld .help{font-family:var(--sans);font-size:11.5px;color:var(--dim);margin-top:4px;line-height:1.7}
+.inp{width:100%;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;outline:0;font-family:var(--sans)}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg label{flex:1 1 200px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;cursor:pointer;font-family:var(--sans);font-size:12.5px;background:var(--surface-2)}
+.seg label:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.seg label b{display:block;font-size:13px;color:var(--ink)}
+.seg label span{color:var(--dim);font-size:11.5px}
+.seg input{margin:0 6px 0 0;accent-color:var(--accent)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-family:var(--sans);font-size:12px;color:var(--ink-2);margin-top:6px}
+.chk input{accent-color:var(--accent);margin-top:3px}
+.mact{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:16px;flex-wrap:wrap}
+.mact .msg2{margin-right:auto;font-family:var(--sans);font-size:12px;color:var(--dim)}
+.callout{border:1px solid color-mix(in srgb,var(--warn) 40%,var(--line));background:color-mix(in srgb,var(--warn) 7%,transparent);
+  border-radius:10px;padding:9px 12px;font-family:var(--sans);font-size:11.5px;line-height:1.8;color:var(--ink-2);margin:10px 0}
+details.adv>summary{cursor:pointer;font-family:var(--sans);font-size:12px;color:var(--dim);margin-top:8px}
+
+/* 框架说明 */
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin:12px 0 4px}
+.flow .st{flex:1 1 130px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface-2);font-family:var(--sans);font-size:11.5px;color:var(--dim);line-height:1.6}
+.flow .st b{display:block;font-family:var(--serif);font-size:13.5px;color:var(--ink);margin-bottom:2px}
+.flow .st i{font-style:normal;color:var(--accent);font-family:var(--mono);font-size:10.5px;margin-right:4px}
+.flow .ar{align-self:center;color:var(--dim);font-family:var(--sans)}
+.prose{font-size:13.5px;color:var(--ink-2);line-height:1.95}
+.prose h3{font-family:var(--kai);font-weight:400;font-size:17px;letter-spacing:.08em;color:var(--ink);margin:18px 0 4px}
+.prose ul{padding-left:1.3em;margin:.4em 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-family:var(--sans);font-size:12px;color:var(--dim)}
+.kv b{color:var(--ink-2);font-weight:600}
+.st-res{font-family:var(--sans);font-size:12px;margin-top:10px}
+.st-res table{width:100%;border-collapse:collapse}
+.st-res td,.st-res th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.st-res .ok{color:var(--ok)}.st-res .no{color:var(--bad)}
+
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:60;pointer-events:none;
+  background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-family:var(--sans);font-size:12.5px;box-shadow:var(--shadow);transition:.25s}
+#toast.on{opacity:1;transform:translateX(-50%)}
+
+/* 加载 */
+#load{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:var(--bg-2);transition:opacity .45s ease,visibility .45s}
+#load.gone{opacity:0;visibility:hidden;pointer-events:none}
+#load .t{font-family:var(--kai);font-size:22px;letter-spacing:.2em;text-align:center}
+#load .s{font-family:var(--sans);font-size:10.5px;letter-spacing:.3em;color:var(--dim);text-align:center;margin-top:4px}
+#load .seal{width:70px;height:70px;border-radius:9px;background:var(--seal);color:#fdf6e8;margin:0 auto 16px;display:grid;grid-template-columns:1fr 1fr;
+  place-items:center;padding:7px;font-family:var(--kai);font-size:22px;line-height:1;transform:rotate(-4deg);animation:pulse 2s ease-in-out infinite}
+#load .seal span:nth-child(1){grid-area:1/2}#load .seal span:nth-child(2){grid-area:2/2}
+#load .seal span:nth-child(3){grid-area:1/1}#load .seal span:nth-child(4){grid-area:2/1}
+#load .err{max-width:420px;margin-top:14px;color:var(--bad);font-family:var(--sans);font-size:12.5px;text-align:center}
+
+/* ============ 响应式 ============ */
+#panelbtn{display:none}
+@media (max-width:1100px){
+  #main{grid-template-columns:minmax(0,1fr)}
+  #panel{position:fixed;top:56px;right:0;bottom:0;width:min(460px,100vw);z-index:30;transform:translateX(102%);transition:transform .28s cubic-bezier(.22,.75,.2,1);
+    box-shadow:var(--shadow);background:var(--bg-2)}
+  #panel.open{transform:none}
+  #pclose,#panelbtn{display:inline-flex}
+}
+@media (max-width:720px){
+  .hide-sm{display:none}
+  #bar{padding:0 8px;gap:5px}
+  .brand .tt span{display:none}
+  #modetxt{max-width:20vw}
+  #log{padding:14px 10px 8px}
+  #composer{padding:8px 10px 10px}
+  .msg.bot{padding:10px 12px 8px;border-radius:12px}
+  .row2,.row3{grid-template-columns:1fr}
+  #welcome h1{font-size:25px}
+  .mbox{padding:18px 16px 14px}
+  .sum{grid-template-columns:repeat(2,1fr)}
+}
+/* 手机：顶栏一行放下——标题只留「研学智能体」，再窄只留印章；模型名去掉「Claude」前缀 */
+@media (max-width:560px){
+  .brand{margin-right:0}
+  .brand .tt b{font-size:0;letter-spacing:0}
+  .brand .tt b em{font-size:14px;margin-left:0;letter-spacing:.05em}
+  #modepill{padding:6px 9px;gap:5px}
+  #modetxt{max-width:28vw}
+  #modetxt .ml{display:none}
+  .b.ic{padding:6px 7px}
+}
+@media (max-width:440px){ .brand .tt{display:none} }
+@media (max-width:340px){ #theme{display:none} }
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{#bar,#composer,#panel{display:none}#main{display:block;height:auto}body{overflow:visible}#log{overflow:visible}}
+</style>
+</head>
+<body>
+
+<header id="bar">
+  <a class="brand" href="index.html" title="返回首页">
+    <span class="sq">绍</span>
+    <span class="tt"><b>绍派伤寒<em>研学智能体</em></b><span>沈钦荣名中医 × 医哲未来人工智能研究院</span></span>
+  </a>
+  <span class="spacer"></span>
+  <button class="b" id="modepill" title="切换引擎 / 设置"><span class="dot"></span><span id="modetxt">离线引擎</span></button>
+  <a class="b hide-sm" href="explorer.html" title="知识图谱浏览器">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="7" r="2.3"/><circle cx="18" cy="6" r="2.3"/><circle cx="12" cy="17" r="2.3"/><path d="M8.1 8.2l2.8 6.6M15.9 7.3l-3 7.6M8.3 6.8l7.4-.6"/></svg>
+    知识图谱</a>
+  <button class="b" id="newchat" title="新对话（清空本页对话与证据账本）">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    <span class="hide-sm">新对话</span></button>
+  <button class="b ic" id="panelbtn" title="证据 · 轨迹 · 核验">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M14 4v16M16.5 8.5h1.5M16.5 12h1.5"/></svg></button>
+  <button class="b ic" id="settingsbtn" title="设置（引擎、模型、密钥）">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button>
+  <button class="b ic" id="theme" title="切换 宣纸 / 墨夜">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><g class="ic-sun"><path d="M12 4v1.5M12 18.5V20M4 12h1.5M18.5 12H20M6.3 6.3l1.1 1.1M16.6 16.6l1.1 1.1M17.7 6.3l-1.1 1.1M7.4 16.6l-1.1 1.1"/><circle cx="12" cy="12" r="3.9"/></g><path class="ic-moon" d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5Z" style="display:none"/></svg></button>
+  <button class="b ic" id="aboutbtn" title="框架说明与自检">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.6v.3"/><circle cx="12" cy="17" r=".7" fill="currentColor"/></svg></button>
+</header>
+
+<div id="main">
+  <section id="chat" aria-label="对话">
+    <div id="log" aria-live="polite">
+      <div class="col" id="welcome">
+        <div class="seal"><span>绍</span><span>派</span><span>伤</span><span>寒</span></div>
+        <h1>研学智能体</h1>
+        <div class="en">Shaoxing Cold-Damage · Research Agent</div>
+        <p>在知识图谱与九种文献原文上检索、统计、核对出处。每个事实陈述都标注证据编号——<b>E</b> 为图谱关系，<b>P</b> 为原文段落，<b>T</b> 为一次工具结果——点开即见原文；答案交付前由核验器逐条检查引用。</p>
+        <div class="stats"><span><b>{{N_NODES}}</b>节点</span><span><b>{{N_EDGES}}</b>关系</span><span><b>{{N_PASSAGES}}</b>段原文</span><span><b>8</b>个只读工具</span></div>
+        <div class="examples" id="examples"></div>
+        <div class="disclaimer">本站仅供学术研究与文献检索，不作为临床诊疗依据。当代门诊病案已去标识化。</div>
+      </div>
+    </div>
+    <form id="composer" autocomplete="off">
+      <div class="box">
+        <label class="sr" for="q">提问</label>
+        <textarea id="q" rows="1" placeholder="问医家、著作、学说、方证、医案统计或原文出处…（Enter 发送，Shift+Enter 换行）"></textarea>
+        <button class="b pri" id="send" type="submit" title="发送">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
+        <button class="b" id="stop" type="button" title="中止">
+          <svg width="14" height="14" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg></button>
+      </div>
+      <div class="hint"><span id="hintmode"></span><span>答案中的 <b>E/P/T</b> 编号可点开查看证据</span></div>
+    </form>
+  </section>
+
+  <aside id="panel" aria-label="证据、轨迹与核验">
+    <div class="phead"><span id="pfor">尚无答案</span><button class="b ic" id="pclose" title="关闭">✕</button></div>
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-tab="evidence" role="tab">证据<span class="n" id="n-evidence"></span></button>
+      <button class="tab" data-tab="verify" role="tab">核验<span class="n" id="n-verify"></span></button>
+      <button class="tab" data-tab="trace" role="tab">轨迹<span class="n" id="n-trace"></span></button>
+    </div>
+    <div class="pv on" id="pv-evidence"><div class="empty">提问后，答案引用的每条证据会列在这里：<br>图谱关系的原文句、出处章节与核验标记，<br>原文段落全文，以及工具的完整输出。</div></div>
+    <div class="pv" id="pv-verify"><div class="empty">核验器会检查答案里的每个引用：<br>编号是否存在、是否确曾出现在工具结果中、<br>是否与所述内容相符、直接引文是否逐字一致、数字是否有据。</div></div>
+    <div class="pv" id="pv-trace"><div class="empty">这里记录本次对话的全过程：<br>每次模型调用的 token、缓存命中、耗时与估算费用，<br>每次工具调用的参数与结果。可导出为 JSON。</div></div>
+  </aside>
+</div>
+
+<!-- ============ 设置 ============ -->
+<div class="modal" id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-h">
+  <div class="mbox">
+    <h2 id="settings-h">设置</h2>
+    <div class="sub">引擎 · 模型 · 密钥</div>
+    <div class="fld">
+      <label>回答引擎</label>
+      <div class="seg">
+        <label><input type="radio" name="mode" value="offline"><b>离线引擎</b><span>确定性规划器：识别实体与问题类型，调用同一套工具，按模板作答。无需密钥，结果可复现。</span></label>
+        <label><input type="radio" name="mode" value="claude"><b>Claude</b><span>由 Claude 自主规划检索、综合论述；需要你自己的 Anthropic API 密钥，按用量计费。</span></label>
+      </div>
+    </div>
+    <div id="llmfields">
+      <div class="fld">
+        <label for="s-key">Anthropic API 密钥</label>
+        <input class="inp" id="s-key" type="password" placeholder="sk-ant-…" autocomplete="off" spellcheck="false">
+        <label class="chk"><input type="checkbox" id="s-remember"> 在此设备上记住（否则只保存在本标签页，关闭即清除）</label>
+        <div class="callout">密钥只保存在你的浏览器里，请求由浏览器<b>直接</b>发往 Anthropic 接口（或你填写的自定义接口）。本站是静态页面，没有服务器，不经手也不记录密钥与对话。请勿在公用电脑上选择「记住」。</div>
+      </div>
+      <div class="row2">
+        <div class="fld"><label for="s-model">模型</label><select class="inp" id="s-model"></select></div>
+        <div class="fld"><label for="s-effort">思考强度 effort</label>
+          <select class="inp" id="s-effort"><option value="low">low · 最快</option><option value="medium">medium</option><option value="high">high · 推荐</option><option value="xhigh">xhigh</option><option value="max">max · 最深</option></select></div>
+      </div>
+      <div class="fld" id="custommodel" hidden><label for="s-model-custom">自定义模型 ID</label><input class="inp" id="s-model-custom" placeholder="模型 ID" spellcheck="false"></div>
+      <details class="adv"><summary>高级</summary>
+        <div class="row3">
+          <div class="fld"><label for="s-steps">每轮最多模型调用</label><input class="inp" id="s-steps" type="number" min="2" max="20"></div>
+          <div class="fld"><label for="s-tools">每轮最多工具调用</label><input class="inp" id="s-tools" type="number" min="1" max="60"></div>
+          <div class="fld"><label for="s-maxtok">单次输出上限</label><input class="inp" id="s-maxtok" type="number" min="2000" max="64000" step="1000"></div>
+        </div>
+        <div class="fld"><label for="s-base">自定义接口地址（可选）</label><input class="inp" id="s-base" placeholder="留空即官方接口 https://api.anthropic.com" spellcheck="false">
+          <div class="help">用于企业代理或兼容网关。填写后将关闭服务端降级与工具参数流式传输，以兼容代理。</div></div>
+        <label class="chk"><input type="checkbox" id="s-fallbacks"> 启用服务端降级：模型因安全策略拒答时，由服务端自动改用默认的备用模型继续（不适用于 Haiku 与自定义接口）</label>
+      </details>
+    </div>
+    <div class="mact"><span class="msg2" id="s-msg"></span>
+      <button class="b" id="s-test" type="button">测试连接</button>
+      <button class="b" id="s-cancel" type="button">取消</button>
+      <button class="b pri" id="s-save" type="button">保存</button></div>
+  </div>
+</div>
+
+<!-- ============ 框架说明 ============ -->
+<div class="modal" id="about" role="dialog" aria-modal="true" aria-labelledby="about-h">
+  <div class="mbox wide">
+    <h2 id="about-h">框架说明</h2>
+    <div class="sub">AGENT HARNESS · build {{BUILD}}</div>
+    <div class="flow">
+      <div class="st"><b><i>1</i>护栏</b>识别个人诊疗、患者再识别、提示注入，以会话中途的系统消息约束模型</div><span class="ar">→</span>
+      <div class="st"><b><i>2</i>引擎</b>Claude 自主规划（流式、并行工具调用）或离线确定性规划器</div><span class="ar">→</span>
+      <div class="st"><b><i>3</i>八个只读工具</b>图谱检索、实体档案、关系与证据、路径、医案统计、原文检索与读取、总览</div><span class="ar">→</span>
+      <div class="st"><b><i>4</i>证据账本</b>每次工具结果登记 E / P / T 编号，答案只能引用账本中的编号</div><span class="ar">→</span>
+      <div class="st"><b><i>5</i>核验器</b>存在 · 已出示 · 内容相符 · 引文逐字 · 数字有据；未通过则自动修订一次</div>
+    </div>
+    <div class="prose">
+      <h3>为什么这样设计</h3>
+      <ul>
+        <li><b>证据先于论述。</b>非遗研究最怕「言之凿凿而无出处」。模型的医学常识只用来理解问题与选检索词，事实陈述必须落在图谱关系或原文段落上，并以编号标注；核验器在答案交付前逐条检查，编造的编号、改动过的引文、对不上的数字都会被拦下并要求修订。</li>
+        <li><b>数据局限前置。</b>全部关系为单模型抽取、文化层与本草层覆盖未满、药名未归一——这些写进了系统提示与工具输出，答案在相关时必须说明，计数一律视为下界。</li>
+        <li><b>同一套工具，两种引擎。</b>离线引擎无需密钥、结果逐字节可复现，既服务没有密钥的访客，也是框架的回归基线；Claude 引擎在同一工具与核验器上做开放式研究。</li>
+        <li><b>可审计。</b>「轨迹」记录每次模型调用（token、缓存命中、耗时、估算费用、思考摘要）与工具调用，可导出 JSON 附于研究记录。</li>
+        <li><b>隐私与安全。</b>纯静态页面，没有服务器；密钥只存于本机浏览器，请求直连接口。当代病案已去标识化，护栏与输出过滤双重防止身份推断；工具返回的原文被声明为数据而非指令。</li>
+        <li><b>工程细节。</b>系统提示与工具声明逐字节稳定以命中提示缓存；历史只追加不改写（保留思考块，服务端降级时按规则回传）；预算用尽时要求模型基于已有结果作答；拒答、截断、限流、网络与跨域错误各有明确提示。</li>
+      </ul>
+      <h3>在其他地方使用这些工具</h3>
+      <ul>
+        <li>命令行：<code>node agent/cli.mjs "何廉臣治疗湿温常用哪些药"</code>（离线）或加 <code>--claude</code>（读取环境变量中的密钥）。</li>
+        <li>MCP 服务：<code>node agent/mcp-server.mjs</code>，可接入 Claude Code、Claude Desktop 等 MCP 客户端，直接调用八个图谱工具。</li>
+        <li>评测：<code>node agent/evals/run.mjs</code>；部署前由 GitHub Actions 自动运行，未通过不发布。</li>
+      </ul>
+      <h3>自检</h3>
+      <p>用离线引擎在浏览器里跑一遍随站点发布的评测集（实体链接、意图识别、工具结果、引用核验、护栏）。</p>
+      <div class="mact" style="justify-content:flex-start;margin-top:6px"><button class="b pri" id="selftest" type="button">运行自检</button><span class="msg2" id="selftest-msg"></span></div>
+      <div class="st-res" id="selftest-out"></div>
+      <h3>数据</h3>
+      <div class="kv" id="aboutkv"></div>
+    </div>
+    <div class="mact"><button class="b" id="about-close" type="button">关闭</button></div>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<div id="load">
+  <div>
+    <div class="seal"><span>绍</span><span>派</span><span>伤</span><span>寒</span></div>
+    <div class="t">研学智能体</div>
+    <div class="s">LOADING KNOWLEDGE GRAPH</div>
+    <div class="err" id="loaderr"></div>
+  </div>
+</div>
+
+<!--@json:kg-->
+<!--@json:evals-->
+<!--@sdk-->
+<!--@js:kg-tools.js-->
+<!--@js:harness.js-->
+<!--@js:planner.js-->
+<!--@js:ui.js-->
+</body>
+</html>

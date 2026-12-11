@@ -20,6 +20,7 @@
 - 主页：<https://psknlr.github.io/Shaopai-Shanghan/>
 - 知识图谱：<https://psknlr.github.io/Shaopai-Shanghan/explorer.html>
 - **V1 两书版**（只看《三订通俗伤寒论》与《何廉臣医案》）：<https://psknlr.github.io/Shaopai-Shanghan/v1.html>
+- **研学智能体**（用自然语言向图谱提问，答案逐条标注出处并自动核验）：<https://psknlr.github.io/Shaopai-Shanghan/agent.html>
 
 > **网址区分大小写**：仓库名为 `Shaopai-Shanghan`，两个 `S` 必须大写。
 > 输入 `shaopai-shanghan`（全小写）会返回 404。
@@ -49,6 +50,8 @@
 | `index.html` | 主页。源流、学术特色、代表医家、诊法层、方治层、医案层、当代门诊、越医文化层、图谱预览与联合研发说明 |
 | `explorer.html` | 知识图谱浏览器。含全部 19,383 节点 / 28,380 关系（自包含单文件，约 12 MB） |
 | `v1.html` | **V1 两书版**：同一浏览器只载《三订通俗伤寒论》与《何廉臣医案》两书的子图（约 6 MB），由 `build_payload.py` 生成 |
+| `agent.html` | **研学智能体**：内嵌图谱、原文语料与研究框架的单文件页面（约 8.7 MB），由 `tools/build_agent.py` 生成 |
+| `agent/` | 研学智能体的源码、评测集、命令行与 MCP 服务，设计说明见 [`agent/README.md`](agent/README.md) |
 | `data/` | 机器可读数据集，见下（页面上不再提供下载入口，文件仍随仓库发布） |
 | `tools/` | 导入、去标识化与导出脚本，见「重建流程」 |
 | `404.html` | 自定义 404 页，样式与站点一致 |
@@ -192,6 +195,23 @@ V1 两书版不含此功能。
   两个页面共用同一份代码，改 `explorer.html` 后重跑 `build_payload.py` 即同步。书目与书名在该脚本的 `EDITIONS` 中配置。
 - 「V1 两书版」是特殊版本的名称，与下文「版本沿革」中的数据版本号无关。
 
+## 研学智能体
+
+`agent.html` 是建在图谱与原文语料之上的研究助手，设计说明见 [`agent/README.md`](agent/README.md)。
+
+- **言必有据**：八个只读工具（节点检索、实体档案、关系与证据、关联路径、医案统计、图谱总览、原文检索、读取段落）；
+  答案中的论断逐条标注图谱关系 `[E…]`、原文段落 `[P:…]` 或工具结果 `[T…]`，点击即见原文
+- **引用核验器**：拦下编造的编号、对话中未出示的证据、与原文不符的直接引文、对不上的数字，并标出未引用的陈述；
+  Claude 模式下核验不通过会自动修订一次
+- **两种引擎**：默认的**离线引擎**无需密钥、结果逐字节可复现；填入自己的 Claude API 密钥即切换为 **Claude 引擎**
+  （默认 Claude Opus 5.5，自适应思考、流式、并行工具、提示缓存、拒答回退与服务端降级）。密钥只存于本机浏览器，请求直连接口
+- **护栏**：不为个人诊断、开方或给出剂量；不推断当代病案患者身份；抵御提示注入；输出侧隐去手机号、身份证号与邮箱
+- **可审计**：轨迹面板记录每次模型调用（token、缓存命中、耗时、估算费用、思考摘要）与工具调用，可导出 JSON
+- **可评测**：53 个评测用例与 15 个模拟接口剧本，页面内「自检」与部署前的 GitHub Actions 运行同一份用例
+- **随处可用**：`node agent/cli.mjs "俞根初是谁？"` 命令行作答；`claude mcp add shaopai-kg -- node agent/mcp-server.mjs`
+  把工具与核验器接入 Claude Code 等 MCP 客户端
+- 入口：主页首屏、图谱一节与页脚；图谱浏览器顶栏，以及每个节点详情中的「问研学智能体」（精确指向所选节点）
+
 ## 功能
 
 **主页**
@@ -204,7 +224,7 @@ V1 两书版不含此功能。
 - **当代门诊**（V7 新增）：何廉臣医案与沈钦荣门诊对照；西医诊断 → 中医病名、证候、用药、方剂、外治——
   桂枝是当代门诊用得最多的药，「和解少阳」出现在 12 案中，伤寒家法延续到骨伤科
 - 越医文化层：籍贯地域、医学世家、医事机构与团体、层覆盖
-- 图谱实时预览；首屏、图谱一节与页脚均有 **V1 两书版** 入口
+- 图谱实时预览；首屏、图谱一节与页脚均有 **V1 两书版** 与 **研学智能体** 入口；图谱一节附示例问题，点击直接提问
 
 **知识图谱**
 
@@ -215,7 +235,7 @@ V1 两书版不含此功能。
 - 深链接：`explorer.html?q=蒿芩清胆汤`；桌面拖拽 / 滚轮缩放，移动端单指平移 / 双指缩放
 - 键盘快捷键：`/` 搜索、`F` 全景、`T` 切换主题、`Esc` 关闭、`?` 帮助
 - 1.8 万节点按类分批绘制，重绘经动画帧合并，实测稳定 60 fps
-- 顶栏可在**完整图谱**与 **V1 两书版**之间切换
+- 顶栏可在**完整图谱**与 **V1 两书版**之间切换，也可进入**研学智能体**；节点详情中的「问研学智能体」以该节点提问
 
 **双主题**：宣纸（浅）/ 墨夜（深），跨页面记忆，默认跟随系统。
 
@@ -296,7 +316,10 @@ python3 tools/export_csv.py        # nodes.csv · edges.csv · load_neo4j.cypher
 python3 tools/export_rdf.py        # shaopai_instances.ttl
 python3 tools/export_ontology.py   # shaopai_ontology.ttl
 # 3. 站点内嵌数据
-python3 tools/build_payload.py     # explorer.html 的内嵌图谱 + index.html 的预览子集 + v1.html（V1 两书版）
+python3 tools/build_payload.py     # explorer.html 的内嵌图谱 + index.html 的预览子集 + v1.html（V1 两书版）+ agent.html
+# 4. 研学智能体（只改了 agent/ 下的源码时单独运行即可；评测不依赖网络与密钥）
+python3 tools/build_agent.py       # agent.html；--check 只比对不写入
+node agent/evals/run.mjs           # 评测集 · 确定性 · 静态约束 · 模拟接口上的 Claude 循环 · 命令行与 MCP
 ```
 
 只给 `--explorer` 也能导入（V5 / V6 的做法，但没有段落编号）；有上游完整主图谱时用 `--kg`。
@@ -328,6 +351,7 @@ V7 相对 V6：历史文献部分几乎不变——上游删去 2 个重复的�
 
 - **Settings → Pages → Source** 为 `GitHub Actions`
 - 每次推送到 `main` 自动触发构建与部署，也可在 **Actions** 页手动运行
+- 部署前先运行 `agent-check`：`agent.html` 须与 `data/`、`agent/src/` 一致，研学智能体的评测与框架测试须全部通过，否则不发布
 - 从推送到线上可见约需 1–2 分钟；期间访问会短暂出现 404，属正常现象
 
 页面均无 YAML front matter，Jekyll 将其作为静态文件原样拷贝，不做 Liquid 解析。

@@ -22,9 +22,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # 研学智能体的发布门槛：页面须与数据、源码一致，评测与框架测试须全部通过，否则不构建、不发布
+  agent-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: agent.html 与 data/、agent/src/ 一致
+        run: python3 tools/build_agent.py --check
+      - name: 评测与框架测试（离线引擎 · 引用核验器 · 模拟接口上的 Claude 循环 · 命令行 · MCP）
+        run: node agent/evals/run.mjs --ci
+
   # Build job
   build:
     runs-on: ubuntu-latest
+    needs: agent-check
     steps:
       - name: Checkout
         uses: actions/checkout@v4
