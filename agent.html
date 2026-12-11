@@ -286,6 +286,8 @@ html[data-theme="paper"] .b.pri:hover{color:#fffaf0}
 .mact .msg2{margin-right:auto;font-family:var(--sans);font-size:12px;color:var(--dim)}
 .callout{border:1px solid color-mix(in srgb,var(--warn) 40%,var(--line));background:color-mix(in srgb,var(--warn) 7%,transparent);
   border-radius:10px;padding:9px 12px;font-family:var(--sans);font-size:11.5px;line-height:1.8;color:var(--ink-2);margin:10px 0}
+.callout.insecure{border-color:color-mix(in srgb,var(--bad) 55%,transparent);background:color-mix(in srgb,var(--bad) 9%,transparent);color:var(--ink);margin:8px 0}
+.callout.insecure a{color:var(--bad);font-weight:600}
 details.adv>summary{cursor:pointer;font-family:var(--sans);font-size:12px;color:var(--dim);margin-top:8px}
 
 /* 框架说明 */
@@ -438,6 +440,7 @@ details.adv>summary{cursor:pointer;font-family:var(--sans);font-size:12px;color:
         <label for="s-key">Anthropic API 密钥</label>
         <input class="inp" id="s-key" type="password" placeholder="sk-ant-…" autocomplete="off" spellcheck="false">
         <label class="chk"><input type="checkbox" id="s-remember"> 在此设备上记住（否则只保存在本标签页，关闭即清除）</label>
+        <div class="callout insecure" id="s-insecure" hidden></div>
         <div class="callout">密钥只保存在你的浏览器里，请求由浏览器<b>直接</b>发往 Anthropic 接口（或你填写的自定义接口）。本站是静态页面，没有服务器，不经手也不记录密钥与对话。请勿在公用电脑上选择「记住」。</div>
       </div>
       <div class="row2">
@@ -468,7 +471,7 @@ details.adv>summary{cursor:pointer;font-family:var(--sans);font-size:12px;color:
 <div class="modal" id="about" role="dialog" aria-modal="true" aria-labelledby="about-h">
   <div class="mbox wide">
     <h2 id="about-h">框架说明</h2>
-    <div class="sub">AGENT HARNESS · build 659bb8db32e4</div>
+    <div class="sub">AGENT HARNESS · build 286efffcf768</div>
     <div class="flow">
       <div class="st"><b><i>1</i>护栏</b>识别个人诊疗、患者再识别、提示注入，以会话中途的系统消息约束模型</div><span class="ar">→</span>
       <div class="st"><b><i>2</i>引擎</b>Claude 自主规划（流式、并行工具调用）或离线确定性规划器</div><span class="ar">→</span>
@@ -3120,6 +3123,14 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
     const m = $('#settings');
     $$('input[name=mode]', m).forEach(r => { r.checked = r.value === settings.mode; });
     $('#s-key').value = getKey();
+    /* 页面经明文 HTTP 打开（本机除外）：传输途中可被篡改，填写的密钥可能被窃取，提示改用 HTTPS */
+    const insecure = location.protocol === 'http:' && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+    const iw = $('#s-insecure');
+    iw.hidden = !insecure;
+    if (insecure) {
+      const https = 'https://' + location.host + location.pathname + location.search;
+      iw.innerHTML = `本页是经<b>未加密的 HTTP</b> 打开的，网络途中可能被篡改，填写的密钥有被窃取的风险。请改用 <a href="${esc(https)}">HTTPS 地址</a>后再填写密钥。离线引擎不受影响。`;
+    }
     $('#s-remember').checked = !!store.get(KEY);
     const sel = $('#s-model');
     sel.innerHTML = H.MODELS.map(x => `<option value="${esc(x.id)}">${esc(x.label)} · ${esc(x.note)}</option>`).join('') + '<option value="__custom">自定义…</option>';
