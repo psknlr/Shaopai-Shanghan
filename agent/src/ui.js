@@ -552,6 +552,14 @@
     const m = $('#settings');
     $$('input[name=mode]', m).forEach(r => { r.checked = r.value === settings.mode; });
     $('#s-key').value = getKey();
+    /* 页面经明文 HTTP 打开（本机除外）：传输途中可被篡改，填写的密钥可能被窃取，提示改用 HTTPS */
+    const insecure = location.protocol === 'http:' && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+    const iw = $('#s-insecure');
+    iw.hidden = !insecure;
+    if (insecure) {
+      const https = 'https://' + location.host + location.pathname + location.search;
+      iw.innerHTML = `本页是经<b>未加密的 HTTP</b> 打开的，网络途中可能被篡改，填写的密钥有被窃取的风险。请改用 <a href="${esc(https)}">HTTPS 地址</a>后再填写密钥。离线引擎不受影响。`;
+    }
     $('#s-remember').checked = !!store.get(KEY);
     const sel = $('#s-model');
     sel.innerHTML = H.MODELS.map(x => `<option value="${esc(x.id)}">${esc(x.label)} · ${esc(x.note)}</option>`).join('') + '<option value="__custom">自定义…</option>';
