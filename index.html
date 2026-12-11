@@ -432,6 +432,16 @@ h2{margin:0;font-size:clamp(1.75rem,4vw,2.65rem);font-weight:400;letter-spacing:
   font-family:var(--sans);font-size:11.5px;letter-spacing:.08em;color:var(--ink-2);
   backdrop-filter:blur(6px)}
 .lg i{width:8px;height:8px;border-radius:50%;display:block}
+/* 研学智能体入口 */
+.askwrap{margin-top:1.4rem;border:1px solid var(--line);border-radius:18px;padding:clamp(1.4rem,3.2vw,2rem) clamp(1.5rem,3.4vw,2.1rem);
+  background:linear-gradient(160deg,var(--paper-2),var(--paper-3));box-shadow:var(--shadow-lg)}
+.askhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1.1rem 1.6rem}
+.askhead h3{margin:0 0 .45rem;font-size:1.36rem;font-weight:400;font-family:var(--kai);letter-spacing:.12em}
+.askhead p{margin:0;color:var(--dim);font-size:13.6px;max-width:46em;line-height:1.95}
+.askq{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.15rem}
+.askq a{font-size:13px;padding:.36rem .9rem;border-radius:999px;border:1px solid var(--line-2);color:var(--ink-2);
+  background:color-mix(in srgb,var(--paper-2) 70%,transparent);transition:.2s}
+.askq a:hover{border-color:var(--cinnabar);color:var(--cinnabar)}
 
 /* ============ 关于 / 联合研发 ============ */
 #about{background:var(--paper-2);border-block:1px solid var(--line)}
@@ -658,6 +668,9 @@ footer a:hover{color:var(--cinnabar);border-color:var(--cinnabar)}
       </a>
       <a class="btn btn-ghost" href="v1.html" title="只看《三订通俗伤寒论》与《何廉臣医案》两书">
         <span class="vtag">V1</span>两书版
+      </a>
+      <a class="btn btn-ghost" href="agent.html" title="研学智能体：用自然语言提问，答案中的论断逐条标注图谱关系与原文出处">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/></svg>研学智能体
       </a>
       <a class="btn btn-ghost" href="#origin">溯其源流</a>
     </div>
@@ -1176,9 +1189,31 @@ footer a:hover{color:var(--cinnabar);border-color:var(--cinnabar)}
           <a class="btn btn-ghost" href="v1.html" title="只看《三订通俗伤寒论》与《何廉臣医案》两书">
             <span class="vtag">V1</span>两书版
           </a>
+          <a class="btn btn-ghost" href="agent.html" title="研学智能体：用自然语言提问，答案中的论断逐条标注图谱关系与原文出处">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/></svg>研学智能体
+          </a>
         </div>
       </div>
       <canvas id="mini"></canvas>
+    </div>
+    <div class="askwrap" id="ask">
+      <div class="askhead">
+        <div>
+          <h3>研学智能体 · 向图谱提问</h3>
+          <p>以自然语言询问医家、著作、学说、诊法、方药与医案。回答中的每条论断都标注所据的图谱关系与原文段落，由引用核验器逐条复核，工具调用全程留痕可查。无需密钥即可使用离线引擎；填入自己的 Claude API 密钥，可切换为 Claude 驱动的检索与推理。仅供学术研究，不作临床诊疗之用。</p>
+        </div>
+        <a class="btn btn-solid" href="agent.html">
+          进入研学智能体
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+      <div class="askq">
+        <a href="agent.html?q=俞根初是谁？">俞根初是谁？</a>
+        <a href="agent.html?q=俞根初与何廉臣是什么关系？">俞根初与何廉臣是什么关系？</a>
+        <a href="agent.html?q=何廉臣治疗湿温常用哪些药？">何廉臣治疗湿温常用哪些药？</a>
+        <a href="agent.html?q=蒿芩清胆汤主治什么">蒿芩清胆汤主治什么</a>
+        <a href="agent.html?q=舌苔黄腻提示什么证候">舌苔黄腻提示什么证候</a>
+      </div>
     </div>
   </div>
 </section>
@@ -1259,6 +1294,7 @@ footer a:hover{color:var(--cinnabar);border-color:var(--cinnabar)}
       <div style="margin-top:.4rem">
         <a href="explorer.html">知识图谱</a> ·
         <a href="v1.html">V1 两书版</a> ·
+        <a href="agent.html">研学智能体</a> ·
         <a href="data/QC_AUDIT.md">质检报告</a> ·
         <a href="https://impfai.github.io/" target="_blank" rel="noopener">医哲未来人工智能研究院</a>
       </div>

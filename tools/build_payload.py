@@ -411,6 +411,10 @@ def main():
     for k, v in cc.most_common():
         print(f'  {k:18s} {v:6,d}')
 
+    # 研学智能体（agent.html）与图谱同源：此处重新载入再生成，保证与单独运行 build_agent.py 的结果逐字节一致
+    import build_agent
+    build_agent.build()
+
 
 if __name__ == '__main__':
     main()
